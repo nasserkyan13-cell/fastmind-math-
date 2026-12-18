@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20183f">
+  <meta name="description" content="A colorful offline-friendly math game for curious minds.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>فاست مايند — تحدّي الرياضيات</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", "Noto Sans Arabic", Tahoma, sans-serif;
+      --ink: #fffaf7;
+      --muted: #c4bdd8;
+      --panel: rgb(39 31 69 / 78%);
+      --line: rgb(255 255 255 / 12%);
+      --pink: #ff6eb4;
+      --orange: #ffad63;
+      --purple: #a78bfa;
+      --green: #63e6b3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 12%, rgb(148 87 209 / 24%), transparent 32rem),
+        radial-gradient(ellipse at 95% 78%, rgb(255 110 180 / 14%), transparent 30rem),
+        #17132d;
+    }
+
+    button, select, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    .app { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 20px 0 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 17px; background: linear-gradient(145deg, #a78bfa, #ff6eb4); box-shadow: 0 8px 26px rgb(167 139 250 / 28%); font-size: 24px; }
+    .brand h1 { margin: 0; font-size: 1.13rem; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: .79rem; }
+    .language-wrap { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .86rem; }
+    select { color: var(--ink); background: #302748; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+    option { color: #20183f; }
+
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 26px; align-items: stretch; }
+    .intro, .game-card, .stat-card, .progress-card { border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(18px); }
+    .intro { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 270px; overflow: hidden; padding: 34px; border-radius: 28px; }
+    .intro::after { position: absolute; inset-inline-end: -32px; bottom: -90px; width: 230px; height: 230px; content: ""; border: 1px solid rgb(255 255 255 / 8%); border-radius: 50%; box-shadow: 0 0 0 28px rgb(255 255 255 / 3%), 0 0 0 58px rgb(255 255 255 / 2%); }
+    .eyebrow { color: var(--orange); font-size: .8rem; font-weight: 800; letter-spacing: .08em; }
+    .intro h2 { max-width: 530px; margin: 12px 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.15; }
+    .intro h2 span { color: var(--pink); }
+    .intro p { max-width: 430px; margin: 0; color: var(--muted); line-height: 1.8; }
+    .sparkle { position: absolute; z-index: 1; inset-inline-end: 44px; top: 38px; color: var(--orange); font-size: 2rem; }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-card { display: flex; min-height: 128px; flex-direction: column; justify-content: center; gap: 8px; padding: 20px; border-radius: 22px; }
+    .stat-label { color: var(--muted); font-size: .86rem; }
+    .stat-value { display: flex; align-items: baseline; gap: 7px; font-size: 1.85rem; font-weight: 900; }
+    .stat-icon { font-size: 1rem; }
+    .medal-row { display: flex; gap: 7px; }
+    .medal { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 9%); filter: grayscale(1); opacity: .45; }
+    .medal.earned { background: rgb(255 173 99 / 18%); filter: none; opacity: 1; }
+
+    .game-card { margin-top: 22px; padding: clamp(19px, 4vw, 30px); border-radius: 28px; }
+    .game-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .game-head h2 { margin: 0; font-size: 1.15rem; }
+    .settings { display: flex; flex-wrap: wrap; gap: 9px; }
+    .settings select { padding: 9px 11px; }
+    .operation-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 22px 0; }
+    .operation { min-height: 48px; cursor: pointer; border: 1px solid var(--line); border-radius: 14px; background: rgb(255 255 255 / 4%); color: var(--muted); transition: .18s ease; }
+    .operation:hover { border-color: rgb(255 255 255 / 35%); color: var(--ink); transform: translateY(-1px); }
+    .operation.active { border-color: transparent; background: linear-gradient(115deg, rgb(167 139 250 / 28%), rgb(255 110 180 / 22%)); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }
+
+    .round-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); font-size: .86rem; }
+    .progress-track { height: 8px; overflow: hidden; border-radius: 20px; background: rgb(255 255 255 / 8%); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--pink), var(--orange)); transition: width .3s ease; }
+    .question-box { display: grid; min-height: 230px; place-content: center; justify-items: center; gap: 20px; padding: 26px 8px 10px; text-align: center; }
+    .question { direction: ltr; font-size: clamp(2.5rem, 9vw, 4.7rem); font-weight: 900; letter-spacing: .045em; }
+    .question .operator { margin: 0 .18em; color: var(--pink); }
+    .answer-form { display: flex; justify-content: center; gap: 10px; width: min(100%, 390px); }
+    .answer-input { min-width: 0; width: 100%; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #201b36; color: var(--ink); font-size: 1.2rem; text-align: center; }
+    .primary-btn, .secondary-btn { cursor: pointer; border: 0; border-radius: 14px; font-weight: 800; transition: transform .16s ease, filter .16s ease; }
+    .primary-btn { min-width: 105px; padding: 13px 18px; background: linear-gradient(110deg, #a78bfa, #f16db4); color: #20183f; }
+    .primary-btn:hover, .secondary-btn:hover { filter: brightness(1.09); transform: translateY(-1px); }
+    .feedback { min-height: 24px; margin: -8px 0 0; color: var(--muted); font-size: .95rem; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: #ff9a9a; }
+    .game-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    .streak { color: var(--orange); font-weight: 800; }
+    .progress-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 19px 22px; border-radius: 20px; }
+    .progress-card h3 { margin: 0 0 5px; font-size: .95rem; }
+    .progress-card p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .secondary-btn { flex-shrink: 0; padding: 11px 15px; background: rgb(255 255 255 / 9%); color: var(--ink); }
+    .install-btn { display: none; margin-inline-start: auto; }
+    .install-btn.visible { display: inline-flex; }
+    footer { padding: 22px 8px 0; color: var(--muted); font-size: .78rem; text-align: center; }
+
+    .modal { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(10 8 20 / 78%); backdrop-filter: blur(10px); }
+    .modal[hidden] { display: none; }
+    .certificate { position: relative; width: min(100%, 550px); padding: 35px; overflow: hidden; border: 2px solid rgb(255 173 99 / 75%); border-radius: 25px; background: linear-gradient(145deg, #30234e, #1d1833); text-align: center; box-shadow: 0 20px 90px rgb(0 0 0 / 42%); }
+    .certificate::before { position: absolute; inset: 10px; content: ""; pointer-events: none; border: 1px solid rgb(255 173 99 / 30%); border-radius: 18px; }
+    .certificate > * { position: relative; }
+    .certificate .trophy { font-size: 3rem; }
+    .certificate h2 { margin: 8px 0; color: var(--orange); font-size: 1.8rem; }
+    .certificate p { color: var(--muted); line-height: 1.7; }
+    .certificate-name { width: min(100%, 290px); margin: 10px auto 18px; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: #201b36; color: var(--ink); text-align: center; }
+    .modal-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+    .fireworks { position: fixed; z-index: 6; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; gap: 14px; }
+      .intro { min-height: 225px; padding: 26px; }
+      .stat-card { min-height: 102px; padding: 15px; }
+      .game-card { margin-top: 14px; }
+      .game-head { align-items: flex-start; }
+      .settings { width: 100%; }
+      .settings select { flex: 1; }
+    }
+    @media (max-width: 420px) {
+      .app { width: min(100% - 22px, 1040px); padding-top: 13px; }
+      .topbar { margin-bottom: 18px; }
+      .brand-icon { width: 42px; height: 42px; }
+      .brand p, .language-wrap label { display: none; }
+      .language-wrap select { max-width: 142px; }
+      .intro { min-height: 205px; }
+      .operation-list { gap: 6px; }
+      .operation { font-size: .81rem; }
+      .game-footer { flex-wrap: wrap; }
+      .progress-card { align-items: flex-start; flex-direction: column; }
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      .modal, .modal * { visibility: visible !important; }
+      .modal { position: absolute; inset: 0; display: block; padding: 0; background: white; }
+      .certificate { width: 100%; margin: 15vh auto; color: #20183f; background: white; box-shadow: none; }
+      .certificate p { color: #504563; }
+      .modal-actions, .certificate-name { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✦</div>
+        <div><h1 data-i18n="brand">فاست مايند</h1><p data-i18n="brandTag">تعلّم، العب، وتألق!</p></div>
+      </div>
+      <div class="language-wrap">
+        <label for="language" data-i18n="languageLabel">اللغة</label>
+        <select id="language" aria-label="Language">
+          <option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option>
+          <option value="en">English</option><option value="ku">کوردی</option><option value="tr">Türkçe</option><option value="es">Español</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Game overview">
+      <div class="intro">
+        <span class="sparkle" aria-hidden="true">✧</span>
+        <span class="eyebrow" data-i18n="eyebrow">مغامرة الأرقام تبدأ هنا</span>
+        <h2 data-i18n="headline">عقلك سريع.<br><span>خلّينا نثبت!</span></h2>
+        <p data-i18n="introText">تحديات رياضية ممتعة، نقاط تجمعها، وميداليات تستحقها. هيا نلعب!</p>
+      </div>
+      <div class="stats" aria-label="Your progress">
+        <div class="stat-card">
+          <span class="stat-label" data-i18n="pointsLabel">مجموع النقاط</span>
+          <div class="stat-value"><span id="points">0</span><span class="stat-icon" aria-hidden="true">✦</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label" data-i18n="medalsLabel">الميداليات</span>
+          <div class="medal-row" aria-label="Medals">
+            <span class="medal" data-medal="100" title="100 points">🥉</span>
+            <span class="medal" data-medal="300" title="300 points">🥈</span>
+            <span class="medal" data-medal="600" title="600 points">🥇</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-card" aria-labelledby="game-title">
+      <div class="game-head">
+        <h2 id="game-title" data-i18n="gameTitle">وقت التحدّي!</h2>
+        <div class="settings">
+          <select id="difficulty" aria-label="Difficulty">
+            <option value="easy" data-i18n="easy">سهل</option><option value="medium" data-i18n="medium">متوسط</option><option value="hard" data-i18n="hard">صعب</option>
+          </select>
+          <button class="secondary-btn install-btn" id="install" type="button" data-i18n="install">تثبيت التطبيق</button>
+        </div>
+      </div>
+      <div class="operation-list" role="group" aria-label="Math operation">
+        <button class="operation active" type="button" data-op="add" aria-pressed="true" data-i18n="add">＋ جمع</button>
+        <button class="operation" type="button" data-op="subtract" aria-pressed="false" data-i18n="subtract">－ طرح</button>
+        <button class="operation" type="button" data-op="multiply" aria-pressed="false" data-i18n="multiply">× ضرب</button>
+        <button class="operation" type="button" data-op="divide" aria-pressed="false" data-i18n="divide">÷ قسمة</button>
+      </div>
+      <div class="round-info"><span id="round-label">السؤال 1 من 10</span><span id="level-label">المستوى: سهل</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="progress" class="progress-fill"></div></div>
+      <div class="question-box">
+        <div class="question" id="question" aria-live="polite">— <span class="operator">＋</span> —</div>
+        <form class="answer-form" id="answer-form">
+          <input class="answer-input" id="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="اكتب إجابتك" aria-label="Your answer" required>
+          <button class="primary-btn" id="submit" type="submit" data-i18n="check">تحقّق</button>
+        </form>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </div>
+      <div class="game-footer">
+        <span><span data-i18n="streakLabel">الإجابات المتتالية</span>: <span class="streak" id="streak">0 🔥</span></span>
+        <span id="round-points">+10 <span data-i18n="pointsEach">نقاط لكل إجابة صحيحة</span></span>
+      </div>
+    </section>
+
+    <section class="progress-card">
+      <div><h3 data-i18n="certificateTitle">🎓 شهادتك بانتظارك</h3><p data-i18n="certificateText">أكمل جولة كاملة من 10 أسئلة لتحصل على شهادة إنجازك.</p></div>
+      <button class="secondary-btn" id="certificate-open" type="button" data-i18n="viewCertificate">عرض الشهادة</button>
+    </section>
+    <footer data-i18n="footer">مصمّم للعقول اللامعة ✨ يعمل دون اتصال بالإنترنت</footer>
+  </main>
+
+  <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
+  <div class="modal" id="certificate-modal" role="dialog" aria-modal="true" aria-labelledby="certificate-heading" hidden>
+    <div class="certificate">
+      <div class="trophy" aria-hidden="true">🏆</div>
+      <h2 id="certificate-heading" data-i18n="certificateHeading">شهادة إنجاز</h2>
+      <p data-i18n="certificateAward">تُمنح هذه الشهادة بكل فخر إلى</p>
+      <input class="certificate-name" id="player-name" type="text" maxlength="40" placeholder="اسمك" aria-label="Your name">
+      <p id="certificate-detail">لإكمال تحدّي الرياضيات ببراعة!</p>
+      <p id="certificate-date"></p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="print-certificate" type="button" data-i18n="print">اطبع الشهادة</button>
+        <button class="secondary-btn" id="close-certificate" type="button" data-i18n="close">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const translations = {
+        ar: {
+          brand: "فاست مايند", brandTag: "تعلّم، العب، وتألق!", languageLabel: "اللغة",
+          eyebrow: "مغامرة الأرقام تبدأ هنا", headline: "عقلك سريع.<br><span>خلّينا نثبت!</span>",
+          introText: "تحديات رياضية ممتعة، نقاط تجمعها، وميداليات تستحقها. هيا نلعب!",
+          pointsLabel: "مجموع النقاط", medalsLabel: "الميداليات", gameTitle: "وقت التحدّي!",
+          easy: "سهل", medium: "متوسط", hard: "صعب", install: "تثبيت التطبيق",
+          add: "＋ جمع", subtract: "－ طرح", multiply: "× ضرب", divide: "÷ قسمة",
+          check: "تحقّق", streakLabel: "الإجابات المتتالية", pointsEach: "نقاط لكل إجابة صحيحة",
+          certificateTitle: "🎓 شهادتك بانتظارك", certificateText: "أكمل جولة كاملة من 10 أسئلة لتحصل على شهادة إنجازك.",
+          viewCertificate: "عرض الشهادة", footer: "مصمّم للعقول اللامعة ✨ يعمل دون اتصال بالإنترنت",
+          question: "السؤال", of: "من", level: "المستوى", answerPlaceholder: "اكتب إجابتك",
+          correct: "أحسنت! إجابة صحيحة 🎉", incorrect: "ليس تماماً — حاول مرة أخرى!", roundDone: "رائع! أكملت الجولة — شهادة جديدة بانتظارك 🎓",
+          certificateHeading: "شهادة إنجاز", certificateAward: "تُمنح هذه الشهادة بكل فخر إلى",
+          namePlaceholder: "اسمك", certificateDetail: "لإكمال تحدّي الرياضيات ببراعة!", print: "اطبع الشهادة",
+          close: "إغلاق", nameFallback: "بطل الرياضيات", medalEarned: "ميدالية جديدة! أحسنت! 🏅",
+          savedCertificate: "أكمل جولة واحدة على الأقل لفتح شهادتك.", operationLabel: "العملية الحسابية",
+          difficultyLabel: "مستوى الصعوبة", progressLabel: "تقدّم الجولة", answerLabel: "إجابتك",
+          levelNames: { easy: "سهل", medium: "متوسط", hard: "صعب" }, languageName: "العربية",
+          certificateDate: "التاريخ", correctAnswer: "الإجابة الصحيحة"
+        },
+        en: {
+          brand: "FastMind", brandTag: "Learn, play, and shine!", languageLabel: "Language",
+          eyebrow: "Your number adventure starts here", headline: "Think fast.<br><span>Shine bright!</span>",
+          introText: "Fun math challenges, points to collect, and medals to earn. Let's play!",
+          pointsLabel: "Total points", medalsLabel: "Medals", gameTitle: "Time to play!",
+          easy: "Easy", medium: "Medium", hard: "Hard", install: "Install app",
+          add: "＋ Add", subtract: "－ Subtract", multiply: "× Multiply", divide: "÷ Divide",
+          check: "Check", streakLabel: "Correct in a row", pointsEach: "points per correct answer",
+          certificateTitle: "🎓 Your certificate awaits", certificateText: "Finish a 10-question round to earn your certificate.",
+          viewCertificate: "View certificate", footer: "Made for bright minds ✨ Works offline",
+          question: "Question", of: "of", level: "Level", answerPlaceholder: "Your answer",
+          correct: "Brilliant! That's right 🎉", incorrect: "Not quite — try again!", roundDone: "Amazing! Round complete — a new certificate awaits 🎓",
+          certificateHeading: "Certificate of Achievement", certificateAward: "This certificate is proudly awarded to",
+          namePlaceholder: "Your name", certificateDetail: "For brilliantly completing the math challenge!", print: "Print certificate",
+          close: "Close", nameFallback: "Math champion", medalEarned: "New medal! Well done! 🏅",
+          savedCertificate: "Complete at least one round to unlock your certificate.", operationLabel: "Math operation",
+          difficultyLabel: "Difficulty", progressLabel: "Round progress", answerLabel: "Your answer",
+          levelNames: { easy: "Easy", medium: "Medium", hard: "Hard" }, languageName: "English",
+          certificateDate: "Date", correctAnswer: "The correct answer"
+        },
+        fr: {
+          brand: "FastMind", brandTag: "Apprends, joue et brille !", languageLabel: "Langue",
+          eyebrow: "L'aventure des nombres commence ici", headline: "Pense vite.<br><span>Brille fort !</span>",
+          introText: "Des défis amusants, des points à gagner et des médailles à décrocher. Jouons !",
+          pointsLabel: "Points au total", medalsLabel: "Médailles", gameTitle: "À toi de jouer !",
+          easy: "Facile", medium: "Moyen", hard: "Difficile", install: "Installer l'app",
+          add: "＋ Addition", subtract: "－ Soustraction", multiply: "× Multiplication", divide: "÷ Division",
+          check: "Vérifier", streakLabel: "Bonnes réponses d'affilée", pointsEach: "points par bonne réponse",
+          certificateTitle: "🎓 Ton diplôme t'attend", certificateText: "Termine une série de 10 questions pour gagner ton diplôme.",
+          viewCertificate: "Voir le diplôme", footer: "Créé pour les esprits brillants ✨ Fonctionne hors ligne",
+          question: "Question", of: "sur", level: "Niveau", answerPlaceholder: "Ta réponse",
+          correct: "Bravo ! Bonne réponse 🎉", incorrect: "Pas tout à fait — réessaie !", roundDone: "Super ! Série terminée — un nouveau diplôme t'attend 🎓",
+          certificateHeading: "Certificat de réussite", certificateAward: "Ce certificat est fièrement décerné à",
+          namePlaceholder: "Ton nom", certificateDetail: "Pour avoir brillamment réussi le défi de maths !", print: "Imprimer le diplôme",
+          close: "Fermer", nameFallback: "Champion(ne) de maths", medalEarned: "Nouvelle médaille ! Bravo ! 🏅",
+          savedCertificate: "Termine au moins une série pour débloquer ton diplôme.", operationLabel: "Opération mathématique",
+          difficultyLabel: "Difficulté", progressLabel: "Progression de la série", answerLabel: "Ta réponse",
+          levelNames: { easy: "Facile", medium: "Moyen", hard: "Difficile" }, languageName: "Français",
+          certificateDate: "Date", correctAnswer: "La bonne réponse"
+        },
+        de: {
+          brand: "FastMind", brandTag: "Lernen, spielen und glänzen!", languageLabel: "Sprache",
+          eyebrow: "Dein Zahlenabenteuer beginnt hier", headline: "Denk schnell.<br><span>Glänze hell!</span>",
+          introText: "Mathe-Spaß, Punkte zum Sammeln und Medaillen zum Verdienen. Los geht's!",
+          pointsLabel: "Punkte gesamt", medalsLabel: "Medaillen", gameTitle: "Zeit zum Spielen!",
+          easy: "Leicht", medium: "Mittel", hard: "Schwer", install: "App installieren",
+          add: "＋ Plus", subtract: "－ Minus", multiply: "× Mal", divide: "÷ Geteilt",
+          check: "Prüfen", streakLabel: "Richtige Antworten in Folge", pointsEach: "Punkte je richtige Antwort",
+          certificateTitle: "🎓 Dein Zertifikat wartet", certificateText: "Schließe eine Runde mit 10 Fragen ab und erhalte dein Zertifikat.",
+          viewCertificate: "Zertifikat ansehen", footer: "Für kluge Köpfe ✨ Funktioniert offline",
+          question: "Frage", of: "von", level: "Stufe", answerPlaceholder: "Deine Antwort",
+          correct: "Super! Das ist richtig 🎉", incorrect: "Noch nicht — versuch's nochmal!", roundDone: "Großartig! Runde geschafft — ein neues Zertifikat wartet 🎓",
+          certificateHeading: "Leistungszertifikat", certificateAward: "Dieses Zertifikat wird stolz verliehen an",
+          namePlaceholder: "Dein Name", certificateDetail: "Für den tollen Abschluss der Mathe-Herausforderung!", print: "Zertifikat drucken",
+          close: "Schließen", nameFallback: "Mathe-Champion", medalEarned: "Neue Medaille! Gut gemacht! 🏅",
+          savedCertificate: "Schließe mindestens eine Runde ab, um dein Zertifikat freizuschalten.", operationLabel: "Rechenart",
+          difficultyLabel: "Schwierigkeit", progressLabel: "Rundenfortschritt", answerLabel: "Deine Antwort",
+          levelNames: { easy: "Leicht", medium: "Mittel", hard: "Schwer" }, languageName: "Deutsch",
+          certificateDate: "Datum", correctAnswer: "Die richtige Antwort"
+        },
+        ku: {
+          brand: "FastMind", brandTag: "فێربە، یاری بکە و بدرەوشێوە!", languageLabel: "زمان",
+          eyebrow: "سەرکێشی ژمارەکان لێرە دەست پێدەکات", headline: "بە خێرایی بیر بکەرەوە.<br><span>بدرەوشێوە!</span>",
+          introText: "ئەرکی بیرکاریی خۆش، خاڵ بۆ کۆکردنەوە و مەدالیە بۆ بەدەستهێنان. با یاری بکەین!",
+          pointsLabel: "کۆی خاڵەکان", medalsLabel: "مەدالیەکان", gameTitle: "کاتی یارییە!",
+          easy: "ئاسان", medium: "مامناوەند", hard: "سەخت", install: "دامەزراندنی ئەپ",
+          add: "＋ کۆکردنەوە", subtract: "－ لێکدان", multiply: "× لێکدانەوە", divide: "÷ دابەشکردن",
+          check: "بپشکنە", streakLabel: "وەڵامی ڕاست بەدوای یەکدا", pointsEach: "خاڵ بۆ هەر وەڵامێکی ڕاست",
+          certificateTitle: "🎓 بڕوانامەکەت چاوەڕێتە", certificateText: "خولێکی ١٠ پرسیاری تەواو بکە بۆ وەرگرتنی بڕوانامە.",
+          viewCertificate: "بینینی بڕوانامە", footer: "بۆ مێشکی گەش ✨ بەبێ ئینتەرنێت کار دەکات",
+          question: "پرسیار", of: "لە", level: "ئاست", answerPlaceholder: "وەڵامەکەت بنووسە",
+          correct: "زۆر باشە! وەڵامەکەت ڕاستە 🎉", incorrect: "هەڵەیە — دووبارە هەوڵ بدەوە!", roundDone: "ناوازە! خولەکەت تەواو کرد — بڕوانامەیەکی نوێ چاوەڕێتە 🎓",
+          certificateHeading: "بڕوانامەی سەرکەوتن", certificateAward: "ئەم بڕوانامەیە بە شانازییەوە پێشکەش دەکرێت بە",
+          namePlaceholder: "ناوت", certificateDetail: "بۆ تەواوکردنی سەرکەوتووانەی ئەرکی بیرکاری!", print: "چاپکردنی بڕوانامە",
+          close: "داخستن", nameFallback: "پاڵەوانی بیرکاری", medalEarned: "مەدالیەیەکی نوێ! دەستخۆش! 🏅",
+          savedCertificate: "بۆ کردنەوەی بڕوانامەکەت، لانیکەم یەک خول تەواو بکە.", operationLabel: "کرداری بیرکاری",
+          difficultyLabel: "ئاستی سەختی", progressLabel: "پێشکەوتنی خول", answerLabel: "وەڵامەکەت",
+          levelNames: { easy: "ئاسان", medium: "مامناوەند", hard: "سەخت" }, languageName: "کوردی",
+          certificateDate: "بەروار", correctAnswer: "وەڵامی ڕاست"
+        },
+        tr: {
+          brand: "FastMind", brandTag: "Öğren, oyna ve parılda!", languageLabel: "Dil",
+          eyebrow: "Sayılarla maceran burada başlıyor", headline: "Hızlı düşün.<br><span>Parılda!</span>",
+          introText: "Eğlenceli matematik soruları, toplayacağın puanlar ve kazanacağın madalyalar. Haydi oynayalım!",
+          pointsLabel: "Toplam puan", medalsLabel: "Madalyalar", gameTitle: "Oyun zamanı!",
+          easy: "Kolay", medium: "Orta", hard: "Zor", install: "Uygulamayı yükle",
+          add: "＋ Toplama", subtract: "－ Çıkarma", multiply: "× Çarpma", divide: "÷ Bölme",
+          check: "Kontrol et", streakLabel: "Arka arkaya doğru", pointsEach: "her doğru cevap için puan",
+          certificateTitle: "🎓 Sertifikan seni bekliyor", certificateText: "Sertifikanı kazanmak için 10 soruluk bir turu tamamla.",
+          viewCertificate: "Sertifikayı gör", footer: "Parlak zihinler için ✨ Çevrimdışı çalışır",
+          question: "Soru", of: "/", level: "Seviye", answerPlaceholder: "Cevabın",
+          correct: "Harika! Doğru cevap 🎉", incorrect: "Tam olmadı — tekrar dene!", roundDone: "Muhteşem! Tur tamamlandı — yeni sertifikan seni bekliyor 🎓",
+          certificateHeading: "Başarı Sertifikası", certificateAward: "Bu sertifika gururla şu kişiye verilir:",
+          namePlaceholder: "Adın", certificateDetail: "Matematik meydan okumasını başarıyla tamamladığın için!", print: "Sertifikayı yazdır",
+          close: "Kapat", nameFallback: "Matematik şampiyonu", medalEarned: "Yeni madalya! Tebrikler! 🏅",
+          savedCertificate: "Sertifikanın kilidini açmak için en az bir tur tamamla.", operationLabel: "Matematik işlemi",
+          difficultyLabel: "Zorluk", progressLabel: "Tur ilerlemesi", answerLabel: "Cevabın",
+          levelNames: { easy: "Kolay", medium: "Orta", hard: "Zor" }, languageName: "Türkçe",
+          certificateDate: "Tarih", correctAnswer: "Doğru cevap"
+        },
+        es: {
+          brand: "FastMind", brandTag: "¡Aprende, juega y brilla!", languageLabel: "Idioma",
+          eyebrow: "Tu aventura con los números empieza aquí", headline: "Piensa rápido.<br><span>¡Brilla mucho!</span>",
+          introText: "Retos divertidos, puntos para acumular y medallas que ganar. ¡Vamos a jugar!",
+          pointsLabel: "Puntos totales", medalsLabel: "Medallas", gameTitle: "¡A jugar!",
+          easy: "Fácil", medium: "Medio", hard: "Difícil", install: "Instalar app",
+          add: "＋ Sumar", subtract: "－ Restar", multiply: "× Multiplicar", divide: "÷ Dividir",
+          check: "Comprobar", streakLabel: "Aciertos seguidos", pointsEach: "puntos por respuesta correcta",
+          certificateTitle: "🎓 Tu certificado te espera", certificateText: "Completa una ronda de 10 preguntas para ganar tu certificado.",
+          viewCertificate: "Ver certificado", footer: "Hecho para mentes brillantes ✨ Funciona sin conexión",
+          question: "Pregunta", of: "de", level: "Nivel", answerPlaceholder: "Tu respuesta",
+          correct: "¡Genial! Es correcto 🎉", incorrect: "Casi — ¡inténtalo otra vez!", roundDone: "¡Fantástico! Ronda completada — te espera un nuevo certificado 🎓",
+          certificateHeading: "Certificado de logro", certificateAward: "Este certificado se otorga con orgullo a",
+          namePlaceholder: "Tu nombre", certificateDetail: "¡Por completar brillantemente el reto de matemáticas!", print: "Imprimir certificado",
+          close: "Cerrar", nameFallback: "Campeón de matemáticas", medalEarned: "¡Nueva medalla! ¡Bien hecho! 🏅",
+          savedCertificate: "Completa al menos una ronda para desbloquear tu certificado.", operationLabel: "Operación matemática",
+          difficultyLabel: "Dificultad", progressLabel: "Progreso de la ronda", answerLabel: "Tu respuesta",
+          levelNames: { easy: "Fácil", medium: "Medio", hard: "Difícil" }, languageName: "Español",
+          certificateDate: "Fecha", correctAnswer: "La respuesta correcta"
+        }
+      };
+
+      const storageKey = "fastmind-math-progress-v1";
+      const difficultyRanges = { easy: 10, medium: 30, hard: 100 };
+      const operators = { add: "+", subtract: "−", multiply: "×", divide: "÷" };
+      const medalThresholds = [100, 300, 600];
+      const elements = {
+        language: document.querySelector("#language"), difficulty: document.querySelector("#difficulty"),
+        points: document.querySelector("#points"), question: document.querySelector("#question"),
+        answer: document.querySelector("#answer"), form: document.querySelector("#answer-form"),
+        feedback: document.querySelector("#feedback"), streak: document.querySelector("#streak"),
+        roundLabel: document.querySelector("#round-label"), levelLabel: document.querySelector("#level-label"),
+        progress: document.querySelector("#progress"), progressTrack: document.querySelector(".progress-track"),
+        modal: document.querySelector("#certificate-modal"), certificateName: document.querySelector("#player-name"),
+        certificateDetail: document.querySelector("#certificate-detail"), certificateDate: document.querySelector("#certificate-date"),
+        fireworks: document.querySelector("#fireworks"), install: document.querySelector("#install")
+      };
+      let state = { points: 0, streak: 0, completedRounds: 0, name: "", medals: [], language: "", operation: "add", difficulty: "easy", asked: 0, answered: 0, current: null, locked: false };
+      let deferredInstall = null;
+      let fireworksFrame = 0;
+      let fireworksTimer = 0;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        state = { ...state, points: Number.isFinite(saved.points) ? Math.max(0, saved.points) : 0,
+          completedRounds: Number.isFinite(saved.completedRounds) ? Math.max(0, saved.completedRounds) : 0,
+          name: typeof saved.name === "string" ? saved.name : "",
+          medals: Array.isArray(saved.medals) ? saved.medals.filter(value => medalThresholds.includes(value)) : [] };
+      } catch {
+        state = { ...state, points: 0, completedRounds: 0, name: "", medals: [] };
+      }
+
+      function preferredLanguage() {
+        const savedLanguage = localStorage.getItem("fastmind-language");
+        if (savedLanguage && translations[savedLanguage]) return savedLanguage;
+        const browserLanguages = navigator.languages || [navigator.language || "ar"];
+        for (const language of browserLanguages) {
+          const code = language.toLowerCase().split("-")[0];
+          if (translations[code]) return code;
+          if (["ckb", "kmr", "ku"].includes(code)) return "ku";
+        }
+        return "ar";
+      }
+
+      let language = preferredLanguage();
+      function t(key) { return translations[language][key]; }
+
+      function applyLanguage(code) {
+        language = translations[code] ? code : "ar";
+        state.language = language;
+        const rtl = language === "ar" || language === "ku";
+        document.documentElement.lang = language;
+        document.documentElement.dir = rtl ? "rtl" : "ltr";
+        elements.language.value = language;
+        document.querySelectorAll("[data-i18n]").forEach(node => {
+          const value = t(node.dataset.i18n);
+          if (value !== undefined) node.innerHTML = value;
+        });
+        elements.language.setAttribute("aria-label", t("languageLabel"));
+        elements.difficulty.setAttribute("aria-label", t("difficultyLabel"));
+        elements.answer.setAttribute("aria-label", t("answerLabel"));
+        elements.answer.placeholder = t("answerPlaceholder");
+        elements.progressTrack.setAttribute("aria-label", t("progressLabel"));
+        document.querySelector(".operation-list").setAttribute("aria-label", t("operationLabel"));
+        document.querySelector("#certificate-open").setAttribute("aria-label", t("viewCertificate"));
+        elements.certificateName.placeholder = t("namePlaceholder");
+        elements.certificateName.setAttribute("aria-label", t("namePlaceholder"));
+        document.title = `${t("brand")} — ${t("gameTitle")}`;
+        render();
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({
+            points: state.points, completedRounds: state.completedRounds,
+            name: state.name, medals: state.medals
+          }));
+        } catch (error) {
+          console.error("Could not save game progress.", error);
+        }
+      }
+
+      function saveLanguage(code) {
+        try { localStorage.setItem("fastmind-language", code); }
+        catch (error) { console.error("Could not save language preference.", error); }
+      }
+
+      function randomInt(max) { return Math.floor(Math.random() * max) + 1; }
+      function makeQuestion() {
+        const limit = difficultyRanges[state.difficulty];
+        let a = randomInt(limit);
+        let b = randomInt(limit);
+        let answer;
+        if (state.operation === "subtract" && b > a) [a, b] = [b, a];
+        if (state.operation === "divide") {
+          b = randomInt(Math.max(2, Math.ceil(limit / 4)));
+          answer = randomInt(Math.max(2, Math.floor(limit / b)));
+          a = b * answer;
+        } else if (state.operation === "add") answer = a + b;
+        else if (state.operation === "subtract") answer = a - b;
+        else if (state.operation === "multiply") answer = a * b;
+        else answer = a / b;
+        state.current = { a, b, answer };
+        elements.question.innerHTML = `${a} <span class="operator">${operators[state.operation]}</span> ${b}`;
+      }
+
+      function render() {
+        elements.points.textContent = String(state.points);
+        elements.streak.textContent = `${state.streak} 🔥`;
+        document.querySelectorAll(".medal").forEach(medal => {
+          const earned = state.medals.includes(Number(medal.dataset.medal));
+          medal.classList.toggle("earned", earned);
+          medal.setAttribute("aria-label", `${medal.dataset.medal} ${t("pointsLabel")}${earned ? " ✓" : ""}`);
+        });
+        elements.roundLabel.textContent = `${t("question")} ${Math.min(state.answered + 1, 10)} ${t("of")} 10`;
+        elements.levelLabel.textContent = `${t("level")}: ${translations[language].levelNames[state.difficulty]}`;
+        const percent = state.answered * 10;
+        elements.progress.style.width = `${percent}%`;
+        elements.progressTrack.setAttribute("aria-valuenow", String(state.answered));
+      }
+
+      function resetRound() {
+        state.asked = 0;
+        state.answered = 0;
+        state.locked = false;
+        elements.feedback.textContent = "";
+        elements.feedback.className = "feedback";
+        elements.answer.value = "";
+        makeQuestion();
+        render();
+      }
+
+      function updateMedals() {
+        const newlyEarned = medalThresholds.filter(threshold => state.points >= threshold && !state.medals.includes(threshold));
+        if (newlyEarned.length) {
+          state.medals.push(...newlyEarned);
+          elements.feedback.textContent = t("medalEarned");
+          elements.feedback.className = "feedback good";
+          celebrate();
+        }
+      }
+
+      function submitAnswer(event) {
+        event.preventDefault();
+        if (state.locked || !state.current || elements.answer.value.trim() === "") return;
+        const value = Number(elements.answer.value);
+        if (!Number.isFinite(value)) return;
+        if (value === state.current.answer) {
+          state.streak += 1;
+          state.asked += 1;
+          state.answered += 1;
+          state.points += state.difficulty === "easy" ? 10 : state.difficulty === "medium" ? 20 : 30;
+          elements.feedback.textContent = t("correct");
+          elements.feedback.className = "feedback good";
+          updateMedals();
+          persist();
+          render();
+          celebrate();
+          if (state.answered >= 10) {
+            state.completedRounds += 1;
+            state.locked = true;
+            elements.feedback.textContent = t("roundDone");
+            persist();
+            render();
+            window.setTimeout(openCertificate, 450);
+          } else {
+            state.locked = true;
+            window.setTimeout(() => {
+              if (!elements.modal.hidden) return;
+              state.locked = false;
+              elements.answer.value = "";
+              elements.answer.focus();
+              makeQuestion();
+              render();
+            }, 650);
+          }
+        } else {
+          state.streak = 0;
+          elements.feedback.textContent = `${t("incorrect")} ${t("correctAnswer")}: ${state.current.answer}`;
+          elements.feedback.className = "feedback bad";
+          render();
+          elements.answer.select();
+        }
+      }
+
+      function openCertificate() {
+        elements.certificateName.value = state.name;
+        elements.certificateDetail.textContent = t("certificateDetail");
+        elements.certificateDate.textContent = `${t("certificateDate")}: ${new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(new Date())}`;
+        elements.modal.hidden = false;
+        elements.certificateName.focus();
+        celebrate();
+      }
+
+      function closeCertificate() {
+        elements.modal.hidden = true;
+        if (state.answered >= 10) resetRound();
+        else elements.answer.focus();
+      }
+
+      const ctx = elements.fireworks.getContext("2d");
+      const particles = [];
+      function resizeCanvas() {
+        const scale = window.devicePixelRatio || 1;
+        elements.fireworks.width = Math.floor(window.innerWidth * scale);
+        elements.fireworks.height = Math.floor(window.innerHeight * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      }
+      function celebrate() {
+        resizeCanvas();
+        const colors = ["#a78bfa", "#ff6eb4", "#ffad63"];
+        const originX = Math.random() * window.innerWidth;
+        const originY = window.innerHeight * (0.25 + Math.random() * 0.4);
+        for (let i = 0; i < 38; i += 1) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.5 + Math.random() * 4.5;
+          particles.push({ x: originX, y: originY, vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed, life: 45 + Math.random() * 25,
+            color: colors[Math.floor(Math.random() * colors.length)], size: 2 + Math.random() * 3 });
+        }
+        if (!fireworksFrame) fireworksFrame = requestAnimationFrame(drawFireworks);
+        window.clearTimeout(fireworksTimer);
+        fireworksTimer = window.setTimeout(() => { particles.length = 0; }, 1200);
+      }
+      function drawFireworks() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let index = particles.length - 1; index >= 0; index -= 1) {
+          const p = particles[index];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.vx *= 0.99;
+          p.life -= 1;
+          ctx.globalAlpha = Math.max(0, p.life / 70);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          if (p.life <= 0) particles.splice(index, 1);
+        }
+        ctx.globalAlpha = 1;
+        if (particles.length) fireworksFrame = requestAnimationFrame(drawFireworks);
+        else { fireworksFrame = 0; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+      }
+
+      elements.form.addEventListener("submit", submitAnswer);
+      elements.language.addEventListener("change", event => {
+        saveLanguage(event.target.value);
+        applyLanguage(event.target.value);
+      });
+      elements.difficulty.addEventListener("change", event => {
+        state.difficulty = event.target.value;
+        resetRound();
+      });
+      document.querySelectorAll(".operation").forEach(button => button.addEventListener("click", () => {
+        state.operation = button.dataset.op;
+        document.querySelectorAll(".operation").forEach(operation => {
+          const active = operation === button;
+          operation.classList.toggle("active", active);
+          operation.setAttribute("aria-pressed", String(active));
+        });
+        resetRound();
+      }));
+      document.querySelector("#certificate-open").addEventListener("click", () => {
+        if (!state.completedRounds) {
+          elements.feedback.textContent = t("savedCertificate");
+          elements.feedback.className = "feedback";
+          document.querySelector("#game-title").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        openCertificate();
+      });
+      elements.certificateName.addEventListener("input", () => {
+        state.name = elements.certificateName.value.trim();
+        persist();
+      });
+      document.querySelector("#close-certificate").addEventListener("click", closeCertificate);
+      elements.modal.addEventListener("click", event => { if (event.target === elements.modal) closeCertificate(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape" && !elements.modal.hidden) closeCertificate(); });
+      document.querySelector("#print-certificate").addEventListener("click", () => {
+        const name = elements.certificateName.value.trim() || t("nameFallback");
+        elements.certificateDetail.textContent = `${name} — ${t("certificateDetail")}`;
+        window.print();
+        elements.certificateDetail.textContent = t("certificateDetail");
+      });
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        deferredInstall = event;
+        elements.install.classList.add("visible");
+      });
+      elements.install.addEventListener("click", async () => {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        elements.install.classList.remove("visible");
+      });
+      window.addEventListener("appinstalled", () => elements.install.classList.remove("visible"));
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => {
+          console.error("Could not register the offline app worker.", error);
+        }));
+      }
+      applyLanguage(language);
+      makeQuestion();
+      render();
+    })();
+  </script>
+</body>
+</html>
