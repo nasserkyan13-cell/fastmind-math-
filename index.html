@@ -86,11 +86,22 @@
     .round-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); font-size: .86rem; }
     .progress-track { height: 8px; overflow: hidden; border-radius: 20px; background: rgb(255 255 255 / 8%); }
     .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--pink), var(--orange)); transition: width .3s ease; }
-    .question-box { display: grid; min-height: 230px; place-content: center; justify-items: center; gap: 20px; padding: 26px 8px 10px; text-align: center; }
+    .timer { display: inline-flex; min-width: 74px; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: rgb(255 255 255 / 5%); color: var(--orange); font-variant-numeric: tabular-nums; font-weight: 900; }
+    .timer-track { height: 7px; margin-top: 12px; overflow: hidden; border-radius: 20px; background: rgb(255 255 255 / 8%); }
+    .timer-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), var(--orange), var(--pink)); transition: width .25s linear; }
+    .timer-track.urgent .timer-fill { background: #ff657d; }
+    .timer.urgent { color: #ff657d; animation: timer-pulse .7s ease-in-out infinite alternate; }
+    @keyframes timer-pulse { to { transform: scale(1.08); } }
+    .question-box { display: grid; width: 100%; min-height: 230px; grid-template-columns: minmax(0, 1fr); place-content: center; justify-items: center; gap: 18px; padding: 26px 8px 10px; text-align: center; }
     .question { direction: ltr; font-size: clamp(2.5rem, 9vw, 4.7rem); font-weight: 900; letter-spacing: .045em; }
     .question .operator { margin: 0 .18em; color: var(--pink); }
-    .answer-form { display: flex; justify-content: center; gap: 10px; width: min(100%, 390px); }
-    .answer-input { min-width: 0; width: 100%; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #201b36; color: var(--ink); font-size: 1.2rem; text-align: center; }
+    .answer-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 440px); }
+    .choice-btn { min-height: 58px; cursor: pointer; border: 1px solid rgb(255 255 255 / 14%); border-radius: 16px; background: linear-gradient(145deg, rgb(167 139 250 / 14%), rgb(255 110 180 / 9%)); color: var(--ink); font-size: 1.25rem; font-weight: 900; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+    .choice-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--pink); background: linear-gradient(115deg, rgb(167 139 250 / 30%), rgb(255 110 180 / 25%)); }
+    .choice-btn:disabled { cursor: default; opacity: .58; }
+    .choice-btn.wrong { border-color: #ff657d; background: rgb(255 101 125 / 17%); opacity: .8; }
+    .choice-btn.correct { border-color: var(--green); background: rgb(99 230 179 / 20%); animation: answer-pop .35s ease-out; }
+    @keyframes answer-pop { 50% { transform: scale(1.08); } }
     .primary-btn, .secondary-btn { cursor: pointer; border: 0; border-radius: 14px; font-weight: 800; transition: transform .16s ease, filter .16s ease; }
     .primary-btn { min-width: 105px; padding: 13px 18px; background: linear-gradient(110deg, #a78bfa, #f16db4); color: #20183f; }
     .primary-btn:hover, .secondary-btn:hover { filter: brightness(1.09); transform: translateY(-1px); }
@@ -99,10 +110,21 @@
     .feedback.bad { color: #ff9a9a; }
     .game-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
     .streak { color: var(--orange); font-weight: 800; }
+    .streak.hot { display: inline-block; animation: flame-flicker .45s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px rgb(255 173 99 / 65%)); }
+    @keyframes flame-flicker { to { transform: translateY(-2px) scale(1.12); } }
     .progress-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 19px 22px; border-radius: 20px; }
     .progress-card h3 { margin: 0 0 5px; font-size: .95rem; }
     .progress-card p { margin: 0; color: var(--muted); font-size: .83rem; }
     .secondary-btn { flex-shrink: 0; padding: 11px 15px; background: rgb(255 255 255 / 9%); color: var(--ink); }
+    .sound-btn { padding: 9px 11px; }
+    .level-map { margin-top: 14px; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); backdrop-filter: blur(18px); }
+    .level-map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .level-map h3 { margin: 0; font-size: .98rem; }
+    .map-caption { color: var(--muted); font-size: .8rem; }
+    .level-path { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .level-node { display: grid; aspect-ratio: 1; min-width: 0; place-items: center; border: 1px solid var(--line); border-radius: 14px; background: rgb(255 255 255 / 4%); color: var(--muted); font-size: .86rem; font-weight: 900; }
+    .level-node.active { border-color: var(--pink); background: linear-gradient(145deg, rgb(167 139 250 / 34%), rgb(255 110 180 / 25%)); color: white; box-shadow: 0 0 18px rgb(255 110 180 / 22%); transform: translateY(-3px); }
+    .level-node.complete { border-color: rgb(255 173 99 / 45%); background: rgb(255 173 99 / 14%); color: var(--orange); }
     .install-btn { display: none; margin-inline-start: auto; }
     .install-btn.visible { display: inline-flex; }
     footer { padding: 22px 8px 0; color: var(--muted); font-size: .78rem; text-align: center; }
@@ -127,6 +149,7 @@
       .game-head { align-items: flex-start; }
       .settings { width: 100%; }
       .settings select { flex: 1; }
+      .level-path { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
     @media (max-width: 420px) {
       .app { width: min(100% - 22px, 1040px); padding-top: 13px; }
@@ -139,6 +162,8 @@
       .operation { font-size: .81rem; }
       .game-footer { flex-wrap: wrap; }
       .progress-card { align-items: flex-start; flex-direction: column; }
+      .level-map { padding: 15px; }
+      .choice-btn { min-height: 54px; }
     }
     @media print {
       body * { visibility: hidden !important; }
@@ -196,6 +221,7 @@
           <select id="difficulty" aria-label="Difficulty">
             <option value="easy" data-i18n="easy">سهل</option><option value="medium" data-i18n="medium">متوسط</option><option value="hard" data-i18n="hard">صعب</option>
           </select>
+          <button class="secondary-btn sound-btn" id="sound-toggle" type="button" aria-pressed="true">🔊 الصوت</button>
           <button class="secondary-btn install-btn" id="install" type="button" data-i18n="install">تثبيت التطبيق</button>
         </div>
       </div>
@@ -205,20 +231,23 @@
         <button class="operation" type="button" data-op="multiply" aria-pressed="false" data-i18n="multiply">× ضرب</button>
         <button class="operation" type="button" data-op="divide" aria-pressed="false" data-i18n="divide">÷ قسمة</button>
       </div>
-      <div class="round-info"><span id="round-label">السؤال 1 من 10</span><span id="level-label">المستوى: سهل</span></div>
+      <div class="round-info"><span id="round-label">السؤال 1 من 10</span><span id="level-label">المستوى: سهل</span><span class="timer" id="timer" aria-label="Time remaining">⏱ <span id="timer-value">20</span></span></div>
       <div class="progress-track" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="progress" class="progress-fill"></div></div>
+      <div class="timer-track" id="timer-track" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
       <div class="question-box">
         <div class="question" id="question" aria-live="polite">— <span class="operator">＋</span> —</div>
-        <form class="answer-form" id="answer-form">
-          <input class="answer-input" id="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="اكتب إجابتك" aria-label="Your answer" required>
-          <button class="primary-btn" id="submit" type="submit" data-i18n="check">تحقّق</button>
-        </form>
+        <div class="answer-choices" id="answer-choices" role="group" aria-label="Answer choices"></div>
         <p class="feedback" id="feedback" aria-live="polite"></p>
       </div>
       <div class="game-footer">
         <span><span data-i18n="streakLabel">الإجابات المتتالية</span>: <span class="streak" id="streak">0 🔥</span></span>
         <span id="round-points">+10 <span data-i18n="pointsEach">نقاط لكل إجابة صحيحة</span></span>
       </div>
+    </section>
+
+    <section class="level-map" aria-labelledby="map-title">
+      <div class="level-map-head"><h3 id="map-title" data-i18n="mapTitle">🗺️ مسار المستويات</h3><span class="map-caption" id="map-caption"></span></div>
+      <ol class="level-path" id="level-path" aria-label="Level map"></ol>
     </section>
 
     <section class="progress-card">
@@ -256,6 +285,8 @@
           easy: "سهل", medium: "متوسط", hard: "صعب", install: "تثبيت التطبيق",
           add: "＋ جمع", subtract: "－ طرح", multiply: "× ضرب", divide: "÷ قسمة",
           check: "تحقّق", streakLabel: "الإجابات المتتالية", pointsEach: "نقاط لكل إجابة صحيحة",
+          soundOn: "🔊 الصوت", soundOff: "🔇 الصوت", mapTitle: "🗺️ مسار المستويات", mapProgress: "المستوى {current} من 10",
+          levelComplete: "مكتمل", timeLabel: "الوقت المتبقي", timeUp: "انتهى الوقت! الإجابة الصحيحة:",
           certificateTitle: "🎓 شهادتك بانتظارك", certificateText: "أكمل جولة كاملة من 10 أسئلة لتحصل على شهادة إنجازك.",
           viewCertificate: "عرض الشهادة", footer: "مصمّم للعقول اللامعة ✨ يعمل دون اتصال بالإنترنت",
           question: "السؤال", of: "من", level: "المستوى", answerPlaceholder: "اكتب إجابتك",
@@ -276,6 +307,8 @@
           easy: "Easy", medium: "Medium", hard: "Hard", install: "Install app",
           add: "＋ Add", subtract: "－ Subtract", multiply: "× Multiply", divide: "÷ Divide",
           check: "Check", streakLabel: "Correct in a row", pointsEach: "points per correct answer",
+          soundOn: "🔊 Sound on", soundOff: "🔇 Sound off", mapTitle: "🗺️ Level path", mapProgress: "Level {current} of 10",
+          levelComplete: "complete", timeLabel: "Time remaining", timeUp: "Time's up! The answer was:",
           certificateTitle: "🎓 Your certificate awaits", certificateText: "Finish a 10-question round to earn your certificate.",
           viewCertificate: "View certificate", footer: "Made for bright minds ✨ Works offline",
           question: "Question", of: "of", level: "Level", answerPlaceholder: "Your answer",
@@ -296,6 +329,8 @@
           easy: "Facile", medium: "Moyen", hard: "Difficile", install: "Installer l'app",
           add: "＋ Addition", subtract: "－ Soustraction", multiply: "× Multiplication", divide: "÷ Division",
           check: "Vérifier", streakLabel: "Bonnes réponses d'affilée", pointsEach: "points par bonne réponse",
+          soundOn: "🔊 Son activé", soundOff: "🔇 Son désactivé", mapTitle: "🗺️ Parcours des niveaux", mapProgress: "Niveau {current} sur 10",
+          levelComplete: "terminé", timeLabel: "Temps restant", timeUp: "Temps écoulé ! La bonne réponse était :",
           certificateTitle: "🎓 Ton diplôme t'attend", certificateText: "Termine une série de 10 questions pour gagner ton diplôme.",
           viewCertificate: "Voir le diplôme", footer: "Créé pour les esprits brillants ✨ Fonctionne hors ligne",
           question: "Question", of: "sur", level: "Niveau", answerPlaceholder: "Ta réponse",
@@ -316,6 +351,8 @@
           easy: "Leicht", medium: "Mittel", hard: "Schwer", install: "App installieren",
           add: "＋ Plus", subtract: "－ Minus", multiply: "× Mal", divide: "÷ Geteilt",
           check: "Prüfen", streakLabel: "Richtige Antworten in Folge", pointsEach: "Punkte je richtige Antwort",
+          soundOn: "🔊 Ton an", soundOff: "🔇 Ton aus", mapTitle: "🗺️ Levelpfad", mapProgress: "Level {current} von 10",
+          levelComplete: "geschafft", timeLabel: "Verbleibende Zeit", timeUp: "Zeit abgelaufen! Die richtige Antwort war:",
           certificateTitle: "🎓 Dein Zertifikat wartet", certificateText: "Schließe eine Runde mit 10 Fragen ab und erhalte dein Zertifikat.",
           viewCertificate: "Zertifikat ansehen", footer: "Für kluge Köpfe ✨ Funktioniert offline",
           question: "Frage", of: "von", level: "Stufe", answerPlaceholder: "Deine Antwort",
@@ -336,6 +373,8 @@
           easy: "ئاسان", medium: "مامناوەند", hard: "سەخت", install: "دامەزراندنی ئەپ",
           add: "＋ کۆکردنەوە", subtract: "－ لێکدان", multiply: "× لێکدانەوە", divide: "÷ دابەشکردن",
           check: "بپشکنە", streakLabel: "وەڵامی ڕاست بەدوای یەکدا", pointsEach: "خاڵ بۆ هەر وەڵامێکی ڕاست",
+          soundOn: "🔊 دەنگ چالاکە", soundOff: "🔇 دەنگ ناچالاکە", mapTitle: "🗺️ ڕێڕەوی ئاستەکان", mapProgress: "ئاستی {current} لە 10",
+          levelComplete: "تەواو", timeLabel: "کاتی ماوە", timeUp: "کات تەواو بوو! وەڵامی ڕاست:",
           certificateTitle: "🎓 بڕوانامەکەت چاوەڕێتە", certificateText: "خولێکی ١٠ پرسیاری تەواو بکە بۆ وەرگرتنی بڕوانامە.",
           viewCertificate: "بینینی بڕوانامە", footer: "بۆ مێشکی گەش ✨ بەبێ ئینتەرنێت کار دەکات",
           question: "پرسیار", of: "لە", level: "ئاست", answerPlaceholder: "وەڵامەکەت بنووسە",
@@ -356,6 +395,8 @@
           easy: "Kolay", medium: "Orta", hard: "Zor", install: "Uygulamayı yükle",
           add: "＋ Toplama", subtract: "－ Çıkarma", multiply: "× Çarpma", divide: "÷ Bölme",
           check: "Kontrol et", streakLabel: "Arka arkaya doğru", pointsEach: "her doğru cevap için puan",
+          soundOn: "🔊 Ses açık", soundOff: "🔇 Ses kapalı", mapTitle: "🗺️ Seviye yolu", mapProgress: "10 seviyeden {current}. seviye",
+          levelComplete: "tamamlandı", timeLabel: "Kalan süre", timeUp: "Süre doldu! Doğru cevap:",
           certificateTitle: "🎓 Sertifikan seni bekliyor", certificateText: "Sertifikanı kazanmak için 10 soruluk bir turu tamamla.",
           viewCertificate: "Sertifikayı gör", footer: "Parlak zihinler için ✨ Çevrimdışı çalışır",
           question: "Soru", of: "/", level: "Seviye", answerPlaceholder: "Cevabın",
@@ -376,6 +417,8 @@
           easy: "Fácil", medium: "Medio", hard: "Difícil", install: "Instalar app",
           add: "＋ Sumar", subtract: "－ Restar", multiply: "× Multiplicar", divide: "÷ Dividir",
           check: "Comprobar", streakLabel: "Aciertos seguidos", pointsEach: "puntos por respuesta correcta",
+          soundOn: "🔊 Sonido activado", soundOff: "🔇 Sonido desactivado", mapTitle: "🗺️ Camino de niveles", mapProgress: "Nivel {current} de 10",
+          levelComplete: "completado", timeLabel: "Tiempo restante", timeUp: "¡Se acabó el tiempo! La respuesta era:",
           certificateTitle: "🎓 Tu certificado te espera", certificateText: "Completa una ronda de 10 preguntas para ganar tu certificado.",
           viewCertificate: "Ver certificado", footer: "Hecho para mentes brillantes ✨ Funciona sin conexión",
           question: "Pregunta", of: "de", level: "Nivel", answerPlaceholder: "Tu respuesta",
@@ -392,23 +435,29 @@
 
       const storageKey = "fastmind-math-progress-v1";
       const difficultyRanges = { easy: 10, medium: 30, hard: 100 };
+      const questionSeconds = 20;
       const operators = { add: "+", subtract: "−", multiply: "×", divide: "÷" };
       const medalThresholds = [100, 300, 600];
       const elements = {
         language: document.querySelector("#language"), difficulty: document.querySelector("#difficulty"),
         points: document.querySelector("#points"), question: document.querySelector("#question"),
-        answer: document.querySelector("#answer"), form: document.querySelector("#answer-form"),
+        choices: document.querySelector("#answer-choices"), sound: document.querySelector("#sound-toggle"),
         feedback: document.querySelector("#feedback"), streak: document.querySelector("#streak"),
         roundLabel: document.querySelector("#round-label"), levelLabel: document.querySelector("#level-label"),
         progress: document.querySelector("#progress"), progressTrack: document.querySelector(".progress-track"),
+        timer: document.querySelector("#timer"), timerValue: document.querySelector("#timer-value"),
+        timerTrack: document.querySelector("#timer-track"), timerFill: document.querySelector("#timer-fill"),
+        levelPath: document.querySelector("#level-path"), mapCaption: document.querySelector("#map-caption"),
         modal: document.querySelector("#certificate-modal"), certificateName: document.querySelector("#player-name"),
         certificateDetail: document.querySelector("#certificate-detail"), certificateDate: document.querySelector("#certificate-date"),
         fireworks: document.querySelector("#fireworks"), install: document.querySelector("#install")
       };
-      let state = { points: 0, streak: 0, completedRounds: 0, name: "", medals: [], language: "", operation: "add", difficulty: "easy", asked: 0, answered: 0, current: null, locked: false };
+      let state = { points: 0, streak: 0, completedRounds: 0, name: "", medals: [], language: "", operation: "add", difficulty: "easy", asked: 0, answered: 0, current: null, locked: false, sound: true, timeRemaining: questionSeconds };
       let deferredInstall = null;
       let fireworksFrame = 0;
       let fireworksTimer = 0;
+      let timerInterval = 0;
+      let audioContext = null;
 
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
@@ -448,10 +497,14 @@
         });
         elements.language.setAttribute("aria-label", t("languageLabel"));
         elements.difficulty.setAttribute("aria-label", t("difficultyLabel"));
-        elements.answer.setAttribute("aria-label", t("answerLabel"));
-        elements.answer.placeholder = t("answerPlaceholder");
+        elements.choices.setAttribute("aria-label", t("answerLabel"));
+        elements.sound.textContent = t(state.sound ? "soundOn" : "soundOff");
+        elements.sound.setAttribute("aria-label", t(state.sound ? "soundOn" : "soundOff"));
+        elements.sound.setAttribute("aria-pressed", String(state.sound));
+        elements.timer.setAttribute("aria-label", t("timeLabel"));
         elements.progressTrack.setAttribute("aria-label", t("progressLabel"));
         document.querySelector(".operation-list").setAttribute("aria-label", t("operationLabel"));
+        elements.levelPath.setAttribute("aria-label", t("mapTitle"));
         document.querySelector("#certificate-open").setAttribute("aria-label", t("viewCertificate"));
         elements.certificateName.placeholder = t("namePlaceholder");
         elements.certificateName.setAttribute("aria-label", t("namePlaceholder"));
@@ -490,13 +543,55 @@
         else if (state.operation === "subtract") answer = a - b;
         else if (state.operation === "multiply") answer = a * b;
         else answer = a / b;
-        state.current = { a, b, answer };
+        const choices = new Set([answer]);
+        for (const offset of [-3, -2, -1, 1, 2, 3]) {
+          if (choices.size < 4) choices.add(answer + offset);
+        }
+        while (choices.size < 4) choices.add(Math.max(0, answer) + choices.size);
+        const shuffledChoices = [...choices].sort(() => Math.random() - 0.5);
+        state.current = { a, b, answer, choices: shuffledChoices };
         elements.question.innerHTML = `${a} <span class="operator">${operators[state.operation]}</span> ${b}`;
+        elements.choices.replaceChildren(...shuffledChoices.map(value => {
+          const button = document.createElement("button");
+          button.className = "choice-btn";
+          button.type = "button";
+          button.textContent = String(value);
+          button.dataset.answer = String(value);
+          button.addEventListener("click", () => selectAnswer(button, value));
+          return button;
+        }));
+        startTimer();
+      }
+
+      function renderTimer() {
+        elements.timerValue.textContent = String(state.timeRemaining);
+        elements.timerFill.style.width = `${(state.timeRemaining / questionSeconds) * 100}%`;
+        const urgent = state.timeRemaining <= 5;
+        elements.timer.classList.toggle("urgent", urgent);
+        elements.timerTrack.classList.toggle("urgent", urgent);
+      }
+
+      function startTimer() {
+        window.clearInterval(timerInterval);
+        state.timeRemaining = questionSeconds;
+        renderTimer();
+        timerInterval = window.setInterval(() => {
+          if (state.locked) return;
+          state.timeRemaining -= 1;
+          renderTimer();
+          if (state.timeRemaining <= 0) timeOutQuestion();
+        }, 1000);
+      }
+
+      function stopTimer() {
+        window.clearInterval(timerInterval);
+        timerInterval = 0;
       }
 
       function render() {
         elements.points.textContent = String(state.points);
         elements.streak.textContent = `${state.streak} 🔥`;
+        elements.streak.classList.toggle("hot", state.streak >= 3);
         document.querySelectorAll(".medal").forEach(medal => {
           const earned = state.medals.includes(Number(medal.dataset.medal));
           medal.classList.toggle("earned", earned);
@@ -507,15 +602,28 @@
         const percent = state.answered * 10;
         elements.progress.style.width = `${percent}%`;
         elements.progressTrack.setAttribute("aria-valuenow", String(state.answered));
+        elements.mapCaption.textContent = t("mapProgress").replace("{current}", String(Math.min(state.answered + 1, 10)));
+        elements.levelPath.replaceChildren(...Array.from({ length: 10 }, (_, index) => {
+          const item = document.createElement("li");
+          const node = document.createElement("span");
+          const complete = index < state.answered;
+          const active = index === state.answered && state.answered < 10;
+          node.className = `level-node${complete ? " complete" : ""}${active ? " active" : ""}`;
+          node.textContent = complete ? "★" : String(index + 1);
+          node.setAttribute("aria-label", `${t("level")} ${index + 1}${complete ? ` — ${t("levelComplete")}` : ""}${active ? " — " + t("mapProgress").replace("{current}", String(index + 1)) : ""}`);
+          if (active) node.setAttribute("aria-current", "step");
+          item.append(node);
+          return item;
+        }));
       }
 
       function resetRound() {
+        stopTimer();
         state.asked = 0;
         state.answered = 0;
         state.locked = false;
         elements.feedback.textContent = "";
         elements.feedback.className = "feedback";
-        elements.answer.value = "";
         makeQuestion();
         render();
       }
@@ -530,50 +638,99 @@
         }
       }
 
-      function submitAnswer(event) {
-        event.preventDefault();
-        if (state.locked || !state.current || elements.answer.value.trim() === "") return;
-        const value = Number(elements.answer.value);
-        if (!Number.isFinite(value)) return;
-        if (value === state.current.answer) {
-          state.streak += 1;
-          state.asked += 1;
-          state.answered += 1;
-          state.points += state.difficulty === "easy" ? 10 : state.difficulty === "medium" ? 20 : 30;
-          elements.feedback.textContent = t("correct");
-          elements.feedback.className = "feedback good";
-          updateMedals();
-          persist();
-          render();
-          celebrate();
-          if (state.answered >= 10) {
-            state.completedRounds += 1;
-            state.locked = true;
-            elements.feedback.textContent = t("roundDone");
-            persist();
-            render();
-            window.setTimeout(openCertificate, 450);
-          } else {
-            state.locked = true;
-            window.setTimeout(() => {
-              if (!elements.modal.hidden) return;
-              state.locked = false;
-              elements.answer.value = "";
-              elements.answer.focus();
-              makeQuestion();
-              render();
-            }, 650);
-          }
-        } else {
+      function selectAnswer(button, value) {
+        if (state.locked || !state.current || button.disabled) return;
+        if (value !== state.current.answer) {
           state.streak = 0;
-          elements.feedback.textContent = `${t("incorrect")} ${t("correctAnswer")}: ${state.current.answer}`;
+          state.asked += 1;
+          button.disabled = true;
+          button.classList.add("wrong");
+          elements.feedback.textContent = t("incorrect");
           elements.feedback.className = "feedback bad";
           render();
-          elements.answer.select();
+          playSound("wrong");
+          return;
+        }
+
+        state.locked = true;
+        stopTimer();
+        button.classList.add("correct");
+        elements.choices.querySelectorAll("button").forEach(choice => { choice.disabled = true; });
+        state.streak += 1;
+        state.asked += 1;
+        state.answered += 1;
+        state.points += state.difficulty === "easy" ? 10 : state.difficulty === "medium" ? 20 : 30;
+        elements.feedback.textContent = t("correct");
+        elements.feedback.className = "feedback good";
+        updateMedals();
+        persist();
+        render();
+        celebrate();
+        playSound("correct");
+        if (state.answered >= 10) {
+          state.completedRounds += 1;
+          elements.feedback.textContent = t("roundDone");
+          persist();
+          render();
+          window.setTimeout(openCertificate, 650);
+        } else {
+          window.setTimeout(() => {
+            if (!elements.modal.hidden) return;
+            state.locked = false;
+            makeQuestion();
+            render();
+          }, 700);
         }
       }
 
+      function timeOutQuestion() {
+        if (state.locked || !state.current) return;
+        state.locked = true;
+        stopTimer();
+        state.streak = 0;
+        state.asked += 1;
+        elements.feedback.textContent = `${t("timeUp")} ${state.current.answer}`;
+        elements.feedback.className = "feedback bad";
+        elements.choices.querySelectorAll("button").forEach(choice => {
+          choice.disabled = true;
+          if (Number(choice.dataset.answer) === state.current.answer) choice.classList.add("correct");
+        });
+        render();
+        playSound("timeout");
+        window.setTimeout(() => {
+          if (!elements.modal.hidden) return;
+          state.locked = false;
+          elements.feedback.textContent = "";
+          elements.feedback.className = "feedback";
+          makeQuestion();
+          render();
+        }, 1200);
+      }
+
+      function playSound(kind) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!state.sound || !AudioContextClass) return;
+        if (!audioContext) audioContext = new AudioContextClass();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const notes = kind === "correct" ? [523.25, 659.25, 783.99] : kind === "wrong" ? [260, 196] : [392, 330, 262];
+        notes.forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const start = audioContext.currentTime + index * 0.09;
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(start);
+          oscillator.stop(start + 0.19);
+        });
+      }
+
       function openCertificate() {
+        stopTimer();
         elements.certificateName.value = state.name;
         elements.certificateDetail.textContent = t("certificateDetail");
         elements.certificateDate.textContent = `${t("certificateDate")}: ${new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(new Date())}`;
@@ -585,7 +742,7 @@
       function closeCertificate() {
         elements.modal.hidden = true;
         if (state.answered >= 10) resetRound();
-        else elements.answer.focus();
+        else startTimer();
       }
 
       const ctx = elements.fireworks.getContext("2d");
@@ -599,14 +756,16 @@
       function celebrate() {
         resizeCanvas();
         const colors = ["#a78bfa", "#ff6eb4", "#ffad63"];
-        const originX = Math.random() * window.innerWidth;
-        const originY = window.innerHeight * (0.25 + Math.random() * 0.4);
-        for (let i = 0; i < 38; i += 1) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = 1.5 + Math.random() * 4.5;
-          particles.push({ x: originX, y: originY, vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed, life: 45 + Math.random() * 25,
-            color: colors[Math.floor(Math.random() * colors.length)], size: 2 + Math.random() * 3 });
+        for (let burst = 0; burst < 3; burst += 1) {
+          const originX = window.innerWidth * (0.2 + Math.random() * 0.6);
+          const originY = window.innerHeight * (0.2 + Math.random() * 0.45);
+          for (let i = 0; i < 34; i += 1) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.5 + Math.random() * 4.5;
+            particles.push({ x: originX, y: originY, vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed, life: 45 + Math.random() * 25,
+              color: colors[Math.floor(Math.random() * colors.length)], size: 2 + Math.random() * 3 });
+          }
         }
         if (!fireworksFrame) fireworksFrame = requestAnimationFrame(drawFireworks);
         window.clearTimeout(fireworksTimer);
@@ -633,7 +792,11 @@
         else { fireworksFrame = 0; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
       }
 
-      elements.form.addEventListener("submit", submitAnswer);
+      elements.sound.addEventListener("click", () => {
+        state.sound = !state.sound;
+        applyLanguage(language);
+        if (state.sound) playSound("correct");
+      });
       elements.language.addEventListener("change", event => {
         saveLanguage(event.target.value);
         applyLanguage(event.target.value);
