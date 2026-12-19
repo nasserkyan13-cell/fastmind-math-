@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "fastmind-math-v2";
+const CACHE_NAME = "fastmind-math-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
