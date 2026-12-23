@@ -1,9 +1,10 @@
 "use strict";
 
-const CACHE_NAME = "fastmind-math-v3";
+const CACHE_NAME = "fastmind-math-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./convoy.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -33,10 +34,10 @@ self.addEventListener("fetch", event => {
       fetch(event.request)
         .then(response => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
           return response;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(event.request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }

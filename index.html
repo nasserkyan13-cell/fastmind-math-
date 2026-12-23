@@ -7,6 +7,7 @@ button.sel{outline:4px solid #fff;background:linear-gradient(135deg,#00c853,#00b
 .op{font-size:38px}.q{font-size:64px;font-weight:900;margin:18px}.ans{font-size:34px;background:#fff;color:#5b00b8}
 #play{width:100%;font-size:32px;background:linear-gradient(135deg,#00c853,#69f0ae);color:#063}
 .big{font-size:22px;font-weight:700}.cert{background:#fff;color:#333;border:8px double gold;border-radius:20px;padding:20px;display:none}
+.gameLink{display:block;margin:12px auto 0;max-width:560px;border-radius:16px;padding:14px;background:#141923;color:#facc15;font-size:20px;font-weight:800;text-decoration:none}
 </style></head><body><div class="card">
 <select id="lang"><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="en">English</option><option value="ku">Kurdî</option><option value="tr">Türkçe</option><option value="es">Español</option></select>
 <h1>🎆 FastMind Math 🎆</h1><div class="big">⭐ <span id="score">0</span> &nbsp; 🏅 <span id="medals"></span> &nbsp; ⏱️ <span id="time">60</span></div>
@@ -16,7 +17,7 @@ button.sel{outline:4px solid #fff;background:linear-gradient(135deg,#00c853,#00b
 <div class="q" id="q"></div><div class="grid" id="answers"></div>
 <div class="big" id="msg"></div>
 <div class="cert" id="cert"><h2>🏆</h2><h2 id="certTitle"></h2><p>FastMind Math</p><p id="certScore"></p></div>
-</div><script>
+</div><a class="gameLink" href="convoy.html">🚘 العب موكب القائد</a><script>
 const T={ar:{l:['😊 سهل','⭐ متوسط','🔥 صعب','👑 خبير'],good:'أحسنت',bad:'حاول مرة أخرى',cert:'شهادة شرف بطل الأرقام',v:'ar-SA'},fr:{l:['😊 Facile','⭐ Moyen','🔥 Difficile','👑 Expert'],good:'Bravo',bad:'Essaie encore',cert:"Certificat d'honneur",v:'fr-FR'},de:{l:['😊 Leicht','⭐ Mittel','🔥 Schwer','👑 Experte'],good:'Gut',bad:'Noch einmal',cert:'Ehrenurkunde',v:'de-DE'},en:{l:['😊 Easy','⭐ Medium','🔥 Hard','👑 Expert'],good:'Good',bad:'Try again',cert:'Honor Certificate',v:'en-US'},ku:{l:['😊 Hêsan','⭐ Navîn','🔥 Zehmet','👑 Pispor'],good:'Baş',bad:'Dîsa biceribîne',cert:'Sertîfîkaya rûmetê',v:'ku'},tr:{l:['😊 Kolay','⭐ Orta','🔥 Zor','👑 Uzman'],good:'İyi',bad:'Tekrar dene',cert:'Onur Belgesi',v:'tr-TR'},es:{l:['😊 Fácil','⭐ Medio','🔥 Difícil','👑 Experto'],good:'Bien',bad:'Inténtalo otra vez',cert:'Certificado de honor',v:'es-ES'}};
 let lang=(navigator.language||'ar').slice(0,2); if(!T[lang])lang='ar';
 let level=0,op='+',score=0,answer=0,timer=null,time=60,count=0;
