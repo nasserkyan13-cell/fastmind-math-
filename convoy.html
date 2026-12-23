@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0e14">
+  <title>موكب القائد</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      background: #0b0e14;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    #hud, #controls {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #141923;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    #hud { border-bottom: 3px solid #facc15; }
+    #gameWrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; background: #1f242d; }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 14, 20, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+      padding: 24px;
+    }
+    #overlay h1 { margin: 0; font-size: 40px; color: #facc15; }
+    #overlay p { margin: 0; font-size: 22px; line-height: 1.5; color: #f3f4f6; }
+    button { cursor: pointer; touch-action: none; }
+    .bigBtn {
+      background: #facc15;
+      color: #0b0e14;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 38px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+    #controls {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      border-top: 3px solid #334155;
+    }
+    .ctrl {
+      height: 76px;
+      border: none;
+      border-radius: 16px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      background: #2563eb;
+    }
+    #guardBtn { background: #facc15; color: #0b0e14; font-size: 19px; }
+    .ctrl:active { transform: scale(0.96); }
+    .homeLink {
+      position: absolute;
+      top: 8px;
+      inset-inline-start: 10px;
+      color: #facc15;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1;
+    }
+    @media (max-height: 600px) {
+      #hud { padding: 6px 14px; font-size: 18px; }
+      #controls { padding: 6px; }
+      .ctrl { height: 56px; font-size: 20px; }
+      #guardBtn { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div>النقاط: <span id="score">0</span></div>
+    <div>الحماية: <span id="hp">100</span>%</div>
+  </div>
+  <div id="gameWrap">
+    <canvas id="c" width="480" height="720" aria-label="لعبة موكب القائد"></canvas>
+    <a class="homeLink" href="./">العودة إلى الرياضيات</a>
+    <div id="overlay">
+      <h1 id="title">موكب القائد</h1>
+      <p id="msg">حرّك الموكب وأعطِ إشارة نزول الحراس الأربعة خلف سيارتك مباشرة</p>
+      <button class="bigBtn" id="startBtn">ابدأ الجولة</button>
+    </div>
+  </div>
+  <div id="controls">
+    <button class="ctrl" id="rightBtn">يمين ➡</button>
+    <button class="ctrl" id="guardBtn">إشارة الحراس (4)</button>
+    <button class="ctrl" id="leftBtn">⬅ يسار</button>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const hpEl = document.getElementById('hp');
+    const overlay = document.getElementById('overlay');
+    const titleEl = document.getElementById('title');
+    const msgEl = document.getElementById('msg');
+    const startBtn = document.getElementById('startBtn');
+    const guardBtn = document.getElementById('guardBtn');
+
+    let running = false;
+    let score = 0;
+    let hp = 100;
+    let roadOffset = 0;
+    let leaderX = 240;
+    const leaderY = 390;
+    let moveDir = 0;
+    let guardsActive = 0;
+    let guardCooldown = 0;
+    let threats = [];
+    let spawnTimer = 0;
+    let lastTime = 0;
+
+    const lanes = [130, 205, 275, 350];
+    const escortOffsets = [
+      { dx: -26, dy: 88 },
+      { dx: 26, dy: 88 },
+      { dx: -26, dy: 168 },
+      { dx: 26, dy: 168 }
+    ];
+    const guardOffsetsX = [-42, -14, 14, 42];
+
+    function resetGame() {
+      score = 0;
+      hp = 100;
+      leaderX = 240;
+      moveDir = 0;
+      guardsActive = 0;
+      guardCooldown = 0;
+      threats = [];
+      spawnTimer = 0;
+      scoreEl.textContent = score;
+      hpEl.textContent = hp;
+      guardBtn.textContent = 'إشارة الحراس (4)';
+      titleEl.textContent = 'موكب القائد';
+      running = true;
+      overlay.style.display = 'none';
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function triggerGuards() {
+      if (!running || guardCooldown > 0) return;
+      guardsActive = 4.5;
+      guardCooldown = 6.5;
+    }
+
+    function drawSUV(x, y, w, h, bodyColor, isLeader) {
+      ctx.save();
+      ctx.translate(x - w / 2, y - h / 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(6, 8, w, h);
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, 10);
+      ctx.fill();
+      ctx.strokeStyle = isLeader ? '#facc15' : '#94a3b8';
+      ctx.lineWidth = isLeader ? 3 : 2;
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(7, 14, w - 14, 18);
+      ctx.fillRect(7, h - 22, w - 14, 12);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(6, 1, 12, 5);
+      ctx.fillRect(w - 18, 1, 12, 5);
+      ctx.fillStyle = isLeader ? '#facc15' : '#38bdf8';
+      ctx.fillRect(w / 2 - 12, h / 2 - 4, 24, 6);
+      ctx.restore();
+    }
+
+    function drawGuardUnit(x, y) {
+      ctx.save();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(x, y - 3, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function endGame() {
+      running = false;
+      moveDir = 0;
+      titleEl.textContent = 'انتهت الجولة';
+      msgEl.textContent = `مجموع نقاط الموكب: ${score}`;
+      startBtn.textContent = 'العب مرة ثانية';
+      overlay.style.display = 'flex';
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      roadOffset = (roadOffset + 320 * dt) % 80;
+      leaderX = Math.max(105, Math.min(375, leaderX + moveDir * 280 * dt));
+
+      if (guardsActive > 0) guardsActive = Math.max(0, guardsActive - dt);
+      if (guardCooldown > 0) {
+        guardCooldown = Math.max(0, guardCooldown - dt);
+        guardBtn.textContent = guardCooldown > 0
+          ? `تجهيز (${Math.ceil(guardCooldown)})`
+          : 'إشارة الحراس (4)';
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnTimer = Math.max(0.55, 1.25 - score * 0.002);
+        const laneX = lanes[Math.floor(Math.random() * lanes.length)];
+        threats.push({ x: laneX, y: -60, speed: 240 + Math.min(180, score * 0.4) });
+      }
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 480, 720);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(50, 0, 380, 720);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(50, 0, 6, 720);
+      ctx.fillRect(424, 0, 6, 720);
+      ctx.fillStyle = '#cbd5e1';
+      for (let y = roadOffset - 80; y < 720; y += 80) ctx.fillRect(236, y, 8, 42);
+
+      escortOffsets.forEach(({ dx, dy }) => drawSUV(leaderX + dx, leaderY + dy, 46, 78, '#090d16', false));
+      drawSUV(leaderX, leaderY, 56, 94, '#05070c', true);
+
+      const guardPositions = [];
+      if (guardsActive > 0) {
+        guardOffsetsX.forEach(gxOffset => {
+          const gx = leaderX + gxOffset;
+          const gy = leaderY + 60;
+          guardPositions.push({ x: gx, y: gy });
+          drawGuardUnit(gx, gy);
+        });
+      }
+
+      for (let i = threats.length - 1; i >= 0; i--) {
+        const threat = threats[i];
+        threat.y += threat.speed * dt;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(threat.x - 22, threat.y - 34, 44, 68, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (guardPositions.some(guard => Math.hypot(guard.x - threat.x, guard.y - threat.y) < 76)) {
+          threats.splice(i, 1);
+          score += 25;
+          continue;
+        }
+        if (Math.abs(threat.x - leaderX) < 42 && Math.abs(threat.y - leaderY) < 70) {
+          threats.splice(i, 1);
+          hp = Math.max(0, hp - 25);
+          hpEl.textContent = hp;
+          if (hp <= 0) {
+            scoreEl.textContent = score;
+            endGame();
+            return;
+          }
+          continue;
+        }
+        if (threat.y > 760) {
+          threats.splice(i, 1);
+          score += 10;
+        }
+      }
+
+      scoreEl.textContent = score;
+      requestAnimationFrame(loop);
+    }
+
+    function bindHold(button, direction) {
+      button.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        moveDir = direction;
+        button.setPointerCapture(event.pointerId);
+      });
+      const stop = () => { if (moveDir === direction) moveDir = 0; };
+      button.addEventListener('pointerup', stop);
+      button.addEventListener('pointercancel', stop);
+      button.addEventListener('lostpointercapture', stop);
+    }
+
+    bindHold(document.getElementById('leftBtn'), -1);
+    bindHold(document.getElementById('rightBtn'), 1);
+    guardBtn.addEventListener('click', triggerGuards);
+    startBtn.addEventListener('click', resetGame);
+    window.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') moveDir = -1;
+      if (event.key === 'ArrowRight') moveDir = 1;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        triggerGuards();
+      }
+    });
+    window.addEventListener('keyup', event => {
+      if ((event.key === 'ArrowLeft' && moveDir === -1) ||
+          (event.key === 'ArrowRight' && moveDir === 1)) moveDir = 0;
+    });
+  </script>
+</body>
+</html>
